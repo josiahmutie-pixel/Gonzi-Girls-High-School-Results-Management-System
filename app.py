@@ -214,19 +214,31 @@ def create_default_table(subjects, grade, n=3):
     return pd.DataFrame(rows)
 
 
-def get_letter_grade(mark):
-    if mark >= 80: return "A"
-    elif mark >= 75: return "A-"
-    elif mark >= 70: return "B+"
-    elif mark >= 65: return "B"
-    elif mark >= 60: return "B-"
-    elif mark >= 55: return "C+"
-    elif mark >= 50: return "C"
-    elif mark >= 45: return "C-"
-    elif mark >= 40: return "D+"
-    elif mark >= 35: return "D"
-    elif mark >= 30: return "D-"
-    else: return "E"
+def get_letter_grade(mark, grade_name=""):
+    # Grade 10 Senior School CBC Assessment Grading Scale
+    if "Grade 10" in grade_name:
+        if mark >= 90: return "EE1"
+        elif mark >= 75: return "EE2"
+        elif mark >= 58: return "ME1"
+        elif mark >= 41: return "ME2"
+        elif mark >= 31: return "AE1"
+        elif mark >= 21: return "AE2"
+        elif mark >= 11: return "BE1"
+        else: return "BE2"
+    else:
+        # Traditional 8-4-4 / Standard Scale for other grades
+        if mark >= 80: return "A"
+        elif mark >= 75: return "A-"
+        elif mark >= 70: return "B+"
+        elif mark >= 65: return "B"
+        elif mark >= 60: return "B-"
+        elif mark >= 55: return "C+"
+        elif mark >= 50: return "C"
+        elif mark >= 45: return "C-"
+        elif mark >= 40: return "D+"
+        elif mark >= 35: return "D"
+        elif mark >= 30: return "D-"
+        else: return "E"
 
 
 def generate_result_slip_pdf(student_row, subjects, grade_name, exam_type, term, class_teacher, year, total_students, logo_path):
@@ -276,7 +288,7 @@ def generate_result_slip_pdf(student_row, subjects, grade_name, exam_type, term,
     
     for sub in subjects:
         mark = int(student_row.get(sub, 0))
-        g = get_letter_grade(mark)
+        g = get_letter_grade(mark, grade_name)
         table_data.append([
             sub,
             Paragraph(f"<font color='#0000AA'><b>{mark}</b></font>", blue_style),
@@ -300,7 +312,7 @@ def generate_result_slip_pdf(student_row, subjects, grade_name, exam_type, term,
     story.append(Spacer(1, 12))
 
     mean_score = student_row.get('Mean Score', 0)
-    mean_grade = get_letter_grade(mean_score)
+    mean_grade = get_letter_grade(mean_score, grade_name)
     pos = student_row.get('Position', 1)
 
     summary_data = [
@@ -499,10 +511,8 @@ record_date = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
 current_year = datetime.now().strftime("%Y")
 st.sidebar.info(f"📅 Date Recorded: {record_date}")
 
-# Key namespace per user session instance
 session_key = clean_filename(f"{class_teacher}_{grade}_{exam_type}_{term}")
 
-# Organized directory structure
 class_dir = os.path.join(
     BASE_SAVE_FOLDER,
     clean_filename(grade),
